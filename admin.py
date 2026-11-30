@@ -2,7 +2,8 @@
 import json
 from datetime import datetime, timedelta
 
-from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
+from flask import (Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, send_from_directory,
+                   url_for)
 from sqlalchemy import func
 
 from auth import admin_required, admin_return_url, check_credentials, clear_failures, client_ip, locked_seconds, login_admin, record_failure
@@ -42,6 +43,28 @@ def logout():
 
     session.clear()
     return redirect(url_for("home"))
+
+
+# ------------------------------------------------------------------ 관리자 앱(PWA)
+# 서비스 워커는 /admin/ 아래에서 내려줘야 관리자 화면 전체(scope=/admin/)를 맡을 수 있다. 로그인 없이 열린다.
+@admin_bp.get("/sw.js")
+def service_worker():
+    resp = send_from_directory(current_app.static_folder, "js/admin-sw.js", mimetype="text/javascript", max_age=0)
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+OFFLINE_HTML = """<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>오프라인 — HY 관리</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fff;color:#1d1d1b;text-align:center;padding:24px}
+@media (prefers-color-scheme:dark){body{background:#151513;color:#f2f1ec}}button{margin-top:16px;padding:10px 18px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit}</style>
+</head><body><main><h1>인터넷 연결이 끊겼어요</h1><p>연결되면 다시 시도해 주세요. 작성 중이던 글은 이 기기에 임시 저장돼 있어요.</p>
+<button onclick="location.reload()">다시 시도</button></main></body></html>"""
+
+
+@admin_bp.get("/offline")
+def offline():
+    return OFFLINE_HTML, 200, {"Content-Type": "text/html; charset=utf-8"}
 
 
 # ------------------------------------------------------------------ 콘텐츠 관리
