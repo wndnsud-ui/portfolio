@@ -130,7 +130,7 @@ class Experience(TimestampMixin, db.Model):
     end_date = db.Column(db.String(40))
     description = db.Column(db.Text)
     achievement = db.Column(db.Text)
-    kind = db.Column(db.String(20), nullable=False, default="work", server_default="work")  # work(경력) / edu(교육)
+    kind = db.Column(db.String(20), nullable=False, default="work", server_default="work")  # work(경력) / edu(교육) / cert(자격)
     sort_order = db.Column(db.Integer, default=0)
 
     @property

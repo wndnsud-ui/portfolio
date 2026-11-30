@@ -45,7 +45,7 @@
 
   {% if body %}<section class="resume-sec resume-body">{{ render_body(body) }}</section>{% endif %}
 
-  {% for title, rows, sid in [('경력', work, 'r-work'), ('교육', education, 'r-edu')] if rows %}
+  {% for title, rows, sid in [('경력', work, 'r-work'), ('교육', education, 'r-edu'), ('자격', certs, 'r-cert')] if rows %}
   <section class="resume-sec" aria-labelledby="{{ sid }}">
     <h2 class="r-title" id="{{ sid }}">{{ title }}</h2>
     <ol class="resume-list">
@@ -53,7 +53,7 @@
       <li>
         <span class="mono r-when">{{ e.period }}</span>
         <div>
-          <h3>{{ e.company }}{% if e.position %} {{ chip(e.position.split(' · ')[0], 'pink' if e.kind == 'edu' else ['mint', 'butter', 'sky'][loop.index0 % 3]) }}{% endif %}</h3>
+          <h3>{{ e.company }}{% if e.position %} {{ chip(e.position.split(' · ')[0], 'pink' if e.kind == 'edu' else 'lilac' if e.kind == 'cert' else ['mint', 'butter', 'sky'][loop.index0 % 3]) }}{% endif %}</h3>
           {% if e.position and ' · ' in e.position %}<p class="r-sub">{{ e.position.split(' · ', 1)[1] }}</p>{% endif %}
           {% if e.description %}<p>{{ e.description|nl2br }}</p>{% endif %}
           {% if e.achievement %}<p class="r-sub">{{ e.achievement|nl2br }}</p>{% endif %}

@@ -166,7 +166,7 @@ def home():
     if reading:
         reading_post = (Archive.visible().filter(Archive.book_id == reading.id).order_by(date_order().desc()).first())
     return render_template("home.html", projects=projects, recent=recent, reading=reading, reading_post=reading_post,
-                           stats=home_stats(profile), stat_tints=STAT_TINTS, timeline=experiences()[:3],
+                           stats=home_stats(profile), stat_tints=STAT_TINTS, timeline=[e for e in experiences() if e.kind != "cert"][:3],
                            skills=skill_groups())
 
 
@@ -305,6 +305,7 @@ def about():
     profile = Profile.query.first()
     body, toc, minutes = render_body(profile.blocks if profile else [])
     return render_template("about.html", body=body, work=experiences("work"), education=experiences("edu"),
+                           certs=experiences("cert"),
                            skills=skill_groups(), projects=Project.visible().order_by(Project.sort_order, Project.id).all())
 
 

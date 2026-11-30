@@ -45,7 +45,7 @@ CATEGORY_TINT = {
     # 운영 중인 곳
     "rest": "mint", "sofa": "lilac",
     # 경력 종류
-    "work": "mint", "edu": "pink",
+    "work": "mint", "edu": "pink", "cert": "lilac",
 }
 SKILL_GROUPS = {"DATA": "데이터", "AI": "AI", "DEVELOPMENT": "개발", "WORK": "일하는 방식"}
 BOOK_STATUS = {"reading": "읽는 중", "completed": "다 읽음", "wish": "읽고 싶은"}

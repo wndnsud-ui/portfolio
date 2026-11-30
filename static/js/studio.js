@@ -771,6 +771,7 @@
   const iconBtn = (label, text, onclick, { disabled = false, danger = false } = {}) =>
     h('button', { type: 'button', class: `icon-btn${danger ? ' danger' : ''}`, 'aria-label': label, title: label, disabled, onclick: (e) => { e.preventDefault(); e.stopPropagation(); onclick(); } }, text);
 
+  const KIND_LABEL = { work: '경력', edu: '교육', cert: '자격' };
   function experienceEditor() {
     const list = getPath('about.experiences') || [];
     setPath('about.experiences', list);
@@ -781,8 +782,8 @@
       const card = h('details', { class: 'exp-card', open: openRows.has(row) },
         h('summary', {},
           h('span', { class: 'exp-sum' },
-            h('small', {}, `${row.kind === 'edu' ? '교육' : '경력'} · ${period || '기간 미입력'}`),
-            h('strong', {}, row.company || '새 경력'),
+            h('small', {}, `${KIND_LABEL[row.kind] || '경력'} · ${period || '기간 미입력'}`),
+            h('strong', {}, row.company || `새 ${KIND_LABEL[row.kind] || '경력'}`),
             row.position ? h('span', { class: 'muted' }, row.position) : null),
           h('span', { class: 'exp-tools' },
             iconBtn('위로', '↑', () => move(i, -1), { disabled: i === 0 }),
@@ -794,12 +795,15 @@
             labeled('끝', h('span', { class: 'f-inline' }, textField(`${base}.end_date`, '2026.11 또는 현재'),
               h('button', { type: 'button', class: 'chip-btn', onclick: () => { row.end_date = '현재'; rerender(); } }, '현재')))),
           labeled('구분', (() => {
-            const sel = h('select', { class: 'inline-input' }, h('option', { value: 'work', selected: row.kind !== 'edu' }, '경력'), h('option', { value: 'edu', selected: row.kind === 'edu' }, '교육'));
-            sel.addEventListener('change', () => { row.kind = sel.value; changed(); });
+            const sel = h('select', { class: 'inline-input' }, ...Object.entries(KIND_LABEL).map(([value, label]) => h('option', { value, selected: (row.kind || 'work') === value }, label)));
+            sel.addEventListener('change', () => { row.kind = sel.value; rerender(); });
             return sel;
           })()),
-          labeled('회사·과정', textField(`${base}.company`, '예: ㈜통일감정평가법인')),
-          labeled('역할', textField(`${base}.position`, '예: 기업맞춤형 AI+X 융복합 인재 양성 과정')),
+          ...(row.kind === 'cert'
+            ? [labeled('자격명', textField(`${base}.company`, '예: 공인중개사')),
+               labeled('상태', textField(`${base}.position`, '예: 합격 · 한국산업인력공단'))]
+            : [labeled('회사·과정', textField(`${base}.company`, '예: ㈜통일감정평가법인')),
+               labeled('역할', textField(`${base}.position`, '예: 기업맞춤형 AI+X 융복합 인재 양성 과정'))]),
           labeled('한 일', textField(`${base}.description`, '무엇을 했는지 한두 문장', { multiline: true })),
           labeled('성과 (선택)', textField(`${base}.achievement`, '결과·수치', { multiline: true }))));
       card.addEventListener('toggle', () => { if (card.open) openRows.add(row); else openRows.delete(row); });
@@ -886,7 +890,7 @@
       h('section', { class: 'resume-sec' }, h('h2', { class: 'r-label' }, '한 줄 소개 · ==단어== 는 형광펜'),
         editable('p', 'resume-summary', { path: 'about.summary', placeholder: '이력서 맨 위에 보일 한두 문장' })),
       h('section', { class: 'resume-sec' }, h('h2', { class: 'r-title' }, '잘하는 것'), strengthEditor()),
-      h('section', { class: 'resume-sec' }, h('h2', { class: 'r-title' }, '경력 · 교육'), experienceEditor()),
+      h('section', { class: 'resume-sec' }, h('h2', { class: 'r-title' }, '경력 · 교육 · 자격'), experienceEditor()),
       h('section', { class: 'resume-sec' }, h('h2', { class: 'r-title' }, '기술'), skillEditor()),
     ];
   }

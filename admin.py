@@ -329,7 +329,7 @@ def apply_about(profile, data):
         for field, limit in (("company", 160), ("position", 160), ("start_date", 40), ("end_date", 40),
                              ("description", 2000), ("achievement", 2000)):
             setattr(exp, field, clean_text(row.get(field), limit))
-        exp.kind = "edu" if row.get("kind") == "edu" else "work"
+        exp.kind = row.get("kind") if row.get("kind") in ("edu", "cert") else "work"
         exp.sort_order = order
         db.session.add(exp)
         db.session.flush()
