@@ -136,9 +136,14 @@ DEFAULT_STATS = [
 STAT_TINTS = ["butter", "mint", "sky", "pink"]
 
 
-def home_stats(profile):
+def home_stats(profile, project_count=None):
     stats = [s for s in ((profile.stats if profile else None) or []) if isinstance(s, dict) and s.get("value")]
-    return (stats or DEFAULT_STATS)[:4]
+    stats = [dict(s) for s in (stats or DEFAULT_STATS)[:4]]
+    if project_count:  # '만든 서비스'는 공개된 프로젝트 수를 따라간다
+        for s in stats:
+            if s.get("label", "").strip() == "만든 서비스":
+                s["value"] = f"{project_count}개"
+    return stats
 
 
 def skill_groups():
@@ -158,7 +163,7 @@ def experiences(kind=None):
 @app.route("/")
 def home():
     profile = Profile.query.first()
-    projects = Project.visible().order_by(Project.sort_order, Project.id).limit(3).all()
+    projects = Project.visible().order_by(Project.sort_order, Project.id).all()
     recent = (Archive.visible().order_by(Archive.is_pinned.desc(), date_order().desc()).limit(12).all())
     reading = (Book.query.filter(Book.status == "reading").order_by(Book.updated_at.desc()).first()
                or Book.query.filter(Book.status == "completed").order_by(Book.updated_at.desc()).first())
@@ -166,7 +171,7 @@ def home():
     if reading:
         reading_post = (Archive.visible().filter(Archive.book_id == reading.id).order_by(date_order().desc()).first())
     return render_template("home.html", projects=projects, recent=recent, reading=reading, reading_post=reading_post,
-                           stats=home_stats(profile), stat_tints=STAT_TINTS, timeline=[e for e in experiences() if e.kind != "cert"][:3],
+                           stats=home_stats(profile, len(projects)), stat_tints=STAT_TINTS, timeline=[e for e in experiences() if e.kind != "cert"][:3],
                            skills=skill_groups())
 
 

@@ -24,19 +24,27 @@ CERTS = [
 
 def upgrade():
     conn = op.get_bind()
-    order = conn.execute(sa.text("SELECT COALESCE(MAX(sort_order), 0) FROM experience")).scalar() or 0
-    now = datetime.utcnow()
-    for cert in CERTS:
-        exists = conn.execute(sa.text("SELECT 1 FROM experience WHERE kind = 'cert' AND company = :c"),
-                              {"c": cert["company"]}).first()
-        if exists:
-            continue
-        order += 1
-        conn.execute(
-            sa.text("INSERT INTO experience (company, position, start_date, kind, sort_order, created_at, updated_at) "
-                    "VALUES (:company, :position, :start_date, 'cert', :sort_order, :now, :now)"),
-            {**cert, "sort_order": order, "now": now},
-        )
+    # 데이터만 넣는 단계라, 실패해도 배포 전체를 막지 않는다(세이브포인트로 되돌리고 넘어간다).
+    # 자격은 관리자 > 소개 · 이력서에서 언제든 직접 넣을 수 있다.
+    savepoint = conn.begin_nested()
+    try:
+        order = conn.execute(sa.text("SELECT COALESCE(MAX(sort_order), 0) FROM experience")).scalar() or 0
+        now = datetime.utcnow()
+        for cert in CERTS:
+            exists = conn.execute(sa.text("SELECT 1 FROM experience WHERE kind = 'cert' AND company = :c"),
+                                  {"c": cert["company"]}).first()
+            if exists:
+                continue
+            order += 1
+            conn.execute(
+                sa.text('INSERT INTO experience (company, "position", start_date, kind, sort_order, created_at, updated_at) '
+                        "VALUES (:company, :position, :start_date, 'cert', :sort_order, :now, :now)"),
+                {**cert, "sort_order": order, "now": now},
+            )
+        savepoint.commit()
+    except Exception as error:  # noqa: BLE001
+        savepoint.rollback()
+        print(f"[0005_certs] 자격 자동 입력을 건너뜀: {error}")
 
 
 def downgrade():

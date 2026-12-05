@@ -52,7 +52,7 @@
     <div>{{ section_label('프로젝트', 'folder', 'sky') }}<h2 id="work-title">문제에서 시작한 작업들</h2></div>
     <a class="text-btn" href="{{ url_for('projects') }}">전체 보기 <i class="arrow" aria-hidden="true">→</i></a>
   </header>
-  <div class="grid-3">
+  <div class="grid-auto">
     {% for project in projects %}{{ project_card(project) }}
     {% else %}{{ empty_state('프로젝트를 정리하고 있어요.', url_for('projects')) }}{% endfor %}
   </div>
